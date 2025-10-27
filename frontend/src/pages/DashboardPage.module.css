@@ -1,0 +1,118 @@
+/* In frontend/src/pages/DashboardPage.module.css */
+.dashboard {
+  padding-top: 2rem;
+}
+
+/* Layout: left nav, feed, right sidebar */
+.layout {
+  display: grid;
+  grid-template-columns: 240px 1fr 320px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.leftNav {
+  position: sticky;
+  top: 88px;
+}
+
+.profileSummary {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  background: var(--bg-color-white);
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1rem;
+}
+
+.avatarSmall {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--primary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.name { font-weight: 600; color: var(--text-dark); }
+.roleSmall { font-size: 0.85rem; color: var(--text-light); }
+
+.navList { display: flex; flex-direction: column; gap: 0.25rem; }
+.navItem { padding: 0.6rem 0.75rem; border-radius: 8px; text-decoration: none; color: var(--text-medium); }
+.navItem:hover { background: var(--bg-color-light); color: var(--text-dark); }
+
+.feed { padding: 0; }
+
+.welcomeCard {
+  background: linear-gradient(to right, var(--primary-color), #3730a3);
+  color: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  margin-bottom: 1rem;
+}
+
+.welcomeCard h1 { font-size: 1.75rem; margin-bottom: 0.25rem; }
+.welcomeCard p { color: #e7e9ff; }
+.role { font-weight: 600; color: #ffffff; background-color: rgba(255,255,255,0.16); padding: 0.15rem 0.5rem; border-radius: 999px; margin-left: 0.5rem; }
+
+.composeCard {
+  background: var(--bg-color-white);
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1rem;
+}
+
+.composeActions { display:flex; justify-content:flex-end; margin-top:0.5rem; }
+
+.feedList { display:flex; flex-direction:column; gap:1rem; }
+
+.feedCard {
+  background: var(--bg-color-white);
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Product grid to mimic Amazon-style cards */
+
+/* Metrics row */
+.metricsRow { display:flex; gap:1rem; margin-bottom:1rem; }
+.metricCard { background: var(--bg-color-white); padding: 0.75rem 1rem; border-radius: 12px; border:1px solid var(--border-color); box-shadow:var(--shadow-sm); display:flex; gap:0.75rem; align-items:center; min-width:140px; }
+.metricIcon { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:700; color:white; }
+.metricValue { font-weight:700; font-size:1.25rem; }
+.metricLabel { font-size:0.85rem; color:var(--text-light); }
+
+/* Feature grid */
+.featureGrid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:1rem; }
+
+.featureCard { background: linear-gradient(180deg, #ffffff, #fbfdff); border: 1px solid var(--border-color); border-radius:12px; padding:0.8rem; box-shadow: var(--shadow-sm); display:flex; gap:0.75rem; align-items:flex-start; }
+.featureBadge { width:54px; height:54px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--text-dark); box-shadow: 0 6px 18px -10px rgba(0,0,0,0.5); }
+.featureBody { flex:1; display:flex; flex-direction:column; gap:0.4rem; }
+.featureTitle { font-weight:700; color:var(--text-dark); }
+.featureDesc { color:var(--text-medium); font-size:0.95rem; }
+.featureActions { margin-top:auto; display:flex; gap:0.5rem; }
+
+.primarySmall { background:var(--primary-color); color:white; border:none; padding:0.45rem 0.65rem; border-radius:6px; cursor:pointer; }
+.secondarySmall { background:transparent; border:1px solid var(--border-color); padding:0.45rem 0.65rem; border-radius:6px; cursor:pointer; }
+
+.rightSidebar { position: sticky; top: 88px; }
+.suggestionsCard { background: var(--bg-color-white); padding: 1rem; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); }
+.suggestionCard { padding: 0.5rem 0.6rem; border-radius: 8px; margin-top:0.5rem; background: transparent; }
+
+.adminPanelWrap { margin-top: 1rem; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; }
+  .leftNav, .rightSidebar { position: relative; top: auto; }
+  .searchWrapper { display:none; }
+}

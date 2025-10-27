@@ -1,0 +1,11 @@
+# Environment variables (NEVER share these)
+backend/.env
+frontend/.env
+.env
+
+# Dependencies (friends will install these themselves)
+backend/node_modules/
+frontend/node_modules/
+
+# Frontend build folder (for later)
+frontend/dist/

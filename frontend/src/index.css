@@ -1,0 +1,70 @@
+/* In frontend/src/index.css */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* Define our professional color palette
+  We will use these variables everywhere for consistency.
+*/
+:root {
+  --primary-color: #4f46e5;      /* A modern indigo */
+  --primary-hover: #4338ca;
+  --primary-light: #eef2ff;
+  
+  --bg-color-light: #f9fafb;     /* Very light gray for the page background */
+  --bg-color-white: #ffffff;     /* For cards */
+  
+  --text-dark: #111827;
+  --text-medium: #374151;
+  --text-light: #6b7280;
+  
+  --border-color: #e5e7eb;
+  
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-color-light);
+  color: var(--text-medium);
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* Base button style */
+button {
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-weight: 500;
+  transition: all 0.2s ease-in-out;
+}
+
+/* Base input style */
+input, textarea {
+  font-family: 'Inter', sans-serif;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  width: 100%;
+}
+
+input:focus, textarea:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.4);
+}
