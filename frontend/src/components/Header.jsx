@@ -20,9 +20,12 @@ function Header() {
   ];
 
   const sampleMessages = [
-    { id: 1, from: 'Alice', snippet: 'Can you review the Q3 numbers?', time: '3h' },
-    { id: 2, from: 'Bob', snippet: 'Ready for the meeting?', time: '1d' },
+    { id: 1, from: 'Alice', snippet: 'Can you review the Q3 numbers?', time: '3h', unread: true },
+    { id: 2, from: 'Bob', snippet: 'Ready for the meeting?', time: '1d', unread: false },
   ];
+
+  const notificationsUnread = sampleNotifications.some(n => n.unread);
+  const messagesUnread = sampleMessages.some(m => m.unread);
 
   return (
     <header className={styles.header}>
@@ -59,8 +62,14 @@ function Header() {
                   aria-label="notifications"
                   onClick={() => { setNotificationsOpen(v => !v); setMessagesOpen(false); setProfileOpen(false); }}
                 >
-                  🔔
-                  <span className={styles.badge}>2</span>
+                  <span className={styles.iconBg} aria-hidden>
+                    <svg className={styles.iconSvg} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M15 17H9a2 2 0 0 1-2-2v-3c0-2.21-1.79-4-4-4V7a1 1 0 0 1 1-1h20a1 1 0 0 1 1 1v1c-2.21 0-4 1.79-4 4v3a2 2 0 0 1-2 2z" fill="white" opacity="0.95"/>
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" fill="white"/>
+                    </svg>
+                  </span>
+                  {notificationsUnread && <span className={styles.dot} aria-hidden />}
+                  <span className={styles.tooltip} aria-hidden>Notifications</span>
                 </button>
 
                 <button
@@ -68,8 +77,13 @@ function Header() {
                   aria-label="messages"
                   onClick={() => { setMessagesOpen(v => !v); setNotificationsOpen(false); setProfileOpen(false); }}
                 >
-                  ✉️
-                  <span className={styles.badge}>2</span>
+                  <span className={styles.iconBgMsg} aria-hidden>
+                    <svg className={styles.iconSvg} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M21 6.5v9a2.5 2.5 0 0 1-2.5 2.5H6.5L3 21V6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5z" fill="white" opacity="0.95"/>
+                    </svg>
+                  </span>
+                  {messagesUnread && <span className={styles.dot} aria-hidden />}
+                  <span className={styles.tooltip} aria-hidden>Messages</span>
                 </button>
               </div>
 
@@ -81,6 +95,7 @@ function Header() {
               >
                 <span className={styles.profileAvatar}>{user.name ? user.name.charAt(0) : 'U'}</span>
                 <span className={styles.profileName}>{user.name}</span>
+                <span className={styles.tooltip} aria-hidden>{user.name}</span>
               </button>
             </div>
           </div>
