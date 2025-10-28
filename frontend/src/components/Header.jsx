@@ -1,11 +1,13 @@
 // In frontend/src/components/Header.jsx
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AuthContext from '../context/AuthContext';
 import styles from './Header.module.css'; // Uses the new professional styles
+import ProfileSidebar from './ProfileSidebar';
 
 function Header() {
   const { user, logout } = useContext(AuthContext);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   return (
     <header className={styles.header}>
@@ -38,14 +40,25 @@ function Header() {
             <div className={styles.icons}>
               <button className={styles.iconButton} aria-label="notifications">🔔</button>
               <button className={styles.iconButton} aria-label="messages">✉️</button>
-              <span className={styles.welcome}>Hi, {user.name}</span>
-              <button onClick={logout} className={styles.logoutButton}>
-                Logout
+
+              <button
+                className={styles.profileButton}
+                onClick={() => setProfileOpen(true)}
+                aria-haspopup="dialog"
+                aria-expanded={profileOpen}
+              >
+                <span className={styles.profileAvatar}>{user.name ? user.name.charAt(0) : 'U'}</span>
+                <span className={styles.profileName}>{user.name}</span>
               </button>
             </div>
           </div>
         )}
       </nav>
+
+      {/* overlay to close sidebar when clicking outside */}
+      {profileOpen && <div className={styles.overlay} onClick={() => setProfileOpen(false)} />}
+
+      <ProfileSidebar user={user} open={profileOpen} onClose={() => setProfileOpen(false)} onLogout={logout} />
     </header>
   );
 }

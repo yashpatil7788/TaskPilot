@@ -105,3 +105,42 @@
 .logoutButton:hover {
   filter: brightness(0.97);
 }
+
+.profileButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 999px;
+}
+
+.profileButton:hover { background: rgba(0,0,0,0.03); }
+
+.profileAvatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff7a18, #ffb347);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.profileName {
+  font-size: 0.95rem;
+  color: #374151;
+  font-weight: 600;
+}
+
+/* overlay shown when profile drawer is open */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.25);
+  z-index: 1100;
+}
