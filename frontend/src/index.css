@@ -5,9 +5,9 @@
   We will use these variables everywhere for consistency.
 */
 :root {
-  --primary-color: #4f46e5;      /* A modern indigo */
-  --primary-hover: #4338ca;
-  --primary-light: #eef2ff;
+  --primary-color: #ff6a00;      /* Orange accent for TaskPilot */
+  --primary-hover: #ff7f2a;
+  --primary-light: #fff4e6;
   
   --bg-color-light: #f9fafb;     /* Very light gray for the page background */
   --bg-color-white: #ffffff;     /* For cards */
@@ -66,5 +66,12 @@ input:focus, textarea:focus {
   outline: 2px solid transparent;
   outline-offset: 2px;
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.4);
+  box-shadow: 0 0 0 4px rgba(255,106,0,0.08);
 }
+
+/* Page templates */
+.pageHeader { background: linear-gradient(90deg, rgba(255,106,0,0.06), rgba(255,106,0,0.02)); padding: 1.25rem 0; border-radius: 10px; margin-bottom: 1.25rem; }
+.pageTitle { font-size: 1.5rem; font-weight:700; color:var(--text-dark); }
+.pageSubtitle { color:var(--text-medium); margin-top:6px; }
+
+.pageContainer { background: var(--bg-color-white); padding:1rem; border-radius:12px; border:1px solid var(--border-color); box-shadow:var(--shadow-sm); }
