@@ -9,20 +9,10 @@ function Header() {
 
   return (
     <header className={styles.header}>
-      <div className={styles.topStrip}>
-        <div className={`${styles.topStripInner} container`}>
-          <div className={styles.deliver}>Deliver to: <strong>Your Office</strong></div>
-          <div className={styles.topLinks}>
-            <a href="#" className={styles.topLink}>Today's Deals</a>
-            <a href="#" className={styles.topLink}>Customer Service</a>
-            <a href="#" className={styles.topLink}>Gift Cards</a>
-          </div>
-        </div>
-      </div>
       <nav className={`${styles.nav} container`}>
-        {/* Updated logo to use the new span style */}
+        {/* Logo with orange accent */}
         <Link to="/dashboard" className={styles.logo}>
-          Task<span>Pilot</span>
+          Task<span className={styles.logoAccent}>Pilot</span>
         </Link>
         
         {user && (
