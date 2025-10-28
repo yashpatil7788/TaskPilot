@@ -1,0 +1,33 @@
+.payrollPage { padding: 2rem 0 4rem; }
+
+.headerRow { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1.25rem; }
+.title { font-size:1.75rem; font-weight:700; color:var(--text-dark); }
+.subtitle { color:var(--text-medium); margin-top:4px; }
+.headerActions { display:flex; gap:0.5rem; align-items:center; }
+.select { padding:0.5rem 0.75rem; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-color-white); }
+
+.primary { background:var(--primary-color); color:white; border:none; padding:0.6rem 0.9rem; border-radius:8px; font-weight:600; }
+.ghost { background:transparent; border:1px solid var(--border-color); padding:0.55rem 0.75rem; border-radius:8px; }
+
+.cardsRow { display:flex; gap:1rem; margin-bottom:1.25rem; }
+.statCard { flex:1; background:var(--bg-color-white); padding:1rem; border-radius:10px; border:1px solid var(--border-color); box-shadow:var(--shadow-sm); }
+.statTitle { color:var(--text-medium); font-size:0.9rem; }
+.statValue { font-weight:800; font-size:1.4rem; margin-top:6px; }
+.statNote { color:var(--text-light); font-size:0.9rem; margin-top:6px; }
+
+.tableWrap { background:var(--bg-color-white); border-radius:12px; border:1px solid var(--border-color); padding:0.75rem; box-shadow:var(--shadow-sm); }
+.table { width:100%; border-collapse:collapse; }
+.table thead th { text-align:left; font-size:0.9rem; padding:0.75rem; color:var(--text-medium); border-bottom:1px solid var(--border-color); }
+.table tbody td { padding:0.8rem; border-bottom:1px dashed rgba(0,0,0,0.04); color:var(--text-dark); }
+.row:hover { background: linear-gradient(90deg,#fbfdff, #ffffff); }
+
+.badgeProcessed { background: linear-gradient(90deg,#ecfeff,#bbf7d0); color:#065f46; padding:0.25rem 0.5rem; border-radius:999px; font-weight:600; }
+.badgePending { background: linear-gradient(90deg,#fff7ed,#fed7aa); color:#92400e; padding:0.25rem 0.5rem; border-radius:999px; font-weight:600; }
+.actionsCell { text-align:right; }
+.linkButton { background:transparent; border:none; color:var(--primary-color); font-weight:600; cursor:pointer; }
+
+@media (max-width: 900px) {
+  .headerRow { flex-direction:column; align-items:flex-start; }
+  .headerActions { width:100%; display:flex; justify-content:stretch; gap:0.5rem; }
+  .cardsRow { flex-direction:column; }
+}

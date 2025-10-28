@@ -34,6 +34,7 @@ function Header() {
               )}
               <Link to="/leave" className={styles.navLink}>Leave</Link>
               <Link to="/attendance" className={styles.navLink}>Attendance</Link>
+              <Link to="/payroll" className={styles.navLink}>Payroll</Link>
             </div>
 
             <div className={styles.searchWrapper}>
