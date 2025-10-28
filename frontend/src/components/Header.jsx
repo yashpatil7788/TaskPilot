@@ -4,10 +4,25 @@ import { Link } from 'react-router-dom';
 import AuthContext from '../context/AuthContext';
 import styles from './Header.module.css'; // Uses the new professional styles
 import ProfileSidebar from './ProfileSidebar';
+import NotificationsDropdown from './NotificationsDropdown';
+import MessagesDropdown from './MessagesDropdown';
 
 function Header() {
   const { user, logout } = useContext(AuthContext);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [messagesOpen, setMessagesOpen] = useState(false);
+
+  // sample data (UI-only)
+  const sampleNotifications = [
+    { id: 1, title: 'Leave Approved', description: 'Your leave for Oct 22 has been approved.', time: '2h', from: 'HR', unread: true },
+    { id: 2, title: 'New Policy', description: 'Updated remote work policy published.', time: '1d', from: 'Admin', unread: false },
+  ];
+
+  const sampleMessages = [
+    { id: 1, from: 'Alice', snippet: 'Can you review the Q3 numbers?', time: '3h' },
+    { id: 2, from: 'Bob', snippet: 'Ready for the meeting?', time: '1d' },
+  ];
 
   return (
     <header className={styles.header}>
@@ -38,12 +53,29 @@ function Header() {
             </div>
 
             <div className={styles.icons}>
-              <button className={styles.iconButton} aria-label="notifications">🔔</button>
-              <button className={styles.iconButton} aria-label="messages">✉️</button>
+              <div className={styles.iconGroup}>
+                <button
+                  className={styles.iconButton}
+                  aria-label="notifications"
+                  onClick={() => { setNotificationsOpen(v => !v); setMessagesOpen(false); setProfileOpen(false); }}
+                >
+                  🔔
+                  <span className={styles.badge}>2</span>
+                </button>
+
+                <button
+                  className={styles.iconButton}
+                  aria-label="messages"
+                  onClick={() => { setMessagesOpen(v => !v); setNotificationsOpen(false); setProfileOpen(false); }}
+                >
+                  ✉️
+                  <span className={styles.badge}>2</span>
+                </button>
+              </div>
 
               <button
                 className={styles.profileButton}
-                onClick={() => setProfileOpen(true)}
+                onClick={() => { setProfileOpen(true); setMessagesOpen(false); setNotificationsOpen(false); }}
                 aria-haspopup="dialog"
                 aria-expanded={profileOpen}
               >
@@ -56,7 +88,21 @@ function Header() {
       </nav>
 
       {/* overlay to close sidebar when clicking outside */}
-      {profileOpen && <div className={styles.overlay} onClick={() => setProfileOpen(false)} />}
+      {(profileOpen || notificationsOpen || messagesOpen) && (
+        <div
+          className={styles.overlay}
+          onClick={() => { setProfileOpen(false); setNotificationsOpen(false); setMessagesOpen(false); }}
+        />
+      )}
+
+      <NotificationsDropdown
+        open={notificationsOpen}
+        items={sampleNotifications}
+        onClose={() => setNotificationsOpen(false)}
+        onMarkAllRead={() => { /* UI-only: you can wire to API */ setNotificationsOpen(false); }}
+      />
+
+      <MessagesDropdown open={messagesOpen} items={sampleMessages} onClose={() => setMessagesOpen(false)} />
 
       <ProfileSidebar user={user} open={profileOpen} onClose={() => setProfileOpen(false)} onLogout={logout} />
     </header>
