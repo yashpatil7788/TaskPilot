@@ -29,6 +29,7 @@ function DashboardPage() {
             <a href="#" className={styles.navItem}>My Tasks</a>
             <a href="/leave" className={styles.navItem}>Leave</a>
             <a href="/attendance" className={styles.navItem}>Attendance</a>
+            <a href="/payroll" className={styles.navItem}>Payroll</a>
             <a href="#" className={styles.navItem}>Teams</a>
           </nav>
         </aside>
