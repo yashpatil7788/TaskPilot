@@ -1,12 +1,15 @@
 /* In frontend/src/components/Header.module.css */
 .header {
-  background-color: #fff;
-  box-shadow: var(--shadow-md);
-  padding: 1rem 0;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
+  box-shadow: 
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  padding: 1.25rem 0;
   position: sticky;
   top: 0;
   z-index: 50;
-  border-bottom: 1px solid rgba(0,0,0,0.06);
+  border-bottom: 1px solid rgba(15, 81, 50, 0.08);
 }
 .nav {
   display: flex;
@@ -15,8 +18,8 @@
 }
 
 .logo {
-  font-size: 1.5rem;
-  font-weight: 800;
+  font-size: 3rem;
+  font-weight: 900;
   color: #1f2937;
   text-decoration: none;
   display: flex;
@@ -24,34 +27,71 @@
   gap: 6px;
 }
 
-.logoAccent { color: #ff6a00; }
+.logoAccent { color: #00a86b; }
+
+/* smaller logo used inside the nav menu so search can sit centered */
+.logoSmall { font-size: 2.6rem; font-weight: 900; color: #111827; text-decoration: none; margin-right: 12px; display:flex; align-items:center; line-height:1; }
 
 .navMenu {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.hamburger {
+  display: none;
+  background: transparent;
+  border: none;
+  padding: 6px;
+  margin-right: 8px;
+  cursor: pointer;
+}
+.hamburgerBar {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background: #374151;
+  margin: 4px 0;
+  border-radius: 2px;
 }
 
 .leftLinks {
   display: flex;
-  gap: 0.5rem;
-  margin-right: 1rem;
+  gap: 1rem;
+  margin-right: 1.5rem;
+  flex: 0 0 auto;
+  padding: 0.5rem;
+  background: rgba(15, 81, 50, 0.03);
+  border-radius: 16px;
 }
 
 .searchWrapper {
-  width: 340px;
-  max-width: 36vw;
-  margin-right: 2rem; /* push icons further right so search doesn't merge */
+  flex: 1 1 520px;
+  max-width: 720px;
+  margin: 0 1rem; /* center spacing */
 }
 
+.searchInner { display:flex; align-items:center; gap:8px; }
+.searchIcon { color: #9ca3af; }
+.searchInput { flex:1; }
+
 .searchInput {
-  background: #fff7f0;
-  border: 1px solid rgba(255,106,0,0.12);
-  padding: 0.55rem 0.9rem;
-  border-radius: 999px;
+  background: rgba(15, 81, 50, 0.03);
+  border: 2px solid rgba(15, 81, 50, 0.1);
+  padding: 0.75rem 1.25rem;
+  border-radius: 12px;
   width: 100%;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   color: #1f2937;
+  transition: all 0.2s ease;
+}
+
+.searchInput:focus {
+  background: #fff;
+  border-color: rgba(15, 81, 50, 0.2);
+  box-shadow: 0 4px 12px rgba(15, 81, 50, 0.08);
+  outline: none;
 }
 
 .icons {
@@ -89,8 +129,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #ff7a18 0%, #ffb347 100%);
-  box-shadow: 0 6px 18px rgba(255,122,24,0.12);
+  background: linear-gradient(135deg,#00a86b,#5bd9a1);
+  box-shadow: 0 6px 18px rgba(0,168,107,0.12);
 }
 
 .iconBgMsg {
@@ -100,7 +140,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #34d399 0%, #60a5fa 100%);
+  background: linear-gradient(135deg,#34d399,#60a5fa);
   box-shadow: 0 6px 18px rgba(51,153,255,0.08);
 }
 
@@ -168,17 +208,59 @@
 
 .navLink {
   text-decoration: none;
-  color: #374151;
+  color: #0f5132;
   font-weight: 600;
-  padding: 0.45rem 0.9rem;
-  border-radius: 999px;
-  transition: all 0.18s ease;
+  padding: 0.75rem 1.25rem;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  font-size: 1.15rem;
+  letter-spacing: 0.3px;
+  position: relative;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'Inter', -apple-system, system-ui, sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.navLink::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #adff2f, #0f5132);
+  transition: width 0.3s ease;
+  border-radius: 4px;
 }
 
 .navLink:hover {
-  background: linear-gradient(90deg,#ffedd5,#fff7ed);
-  color: #b45309;
-  transform: translateY(-1px);
+  background: rgba(15, 81, 50, 0.05);
+  color: #064e3b;
+  transform: translateY(-2px);
+  box-shadow: 
+    0 4px 12px rgba(15, 81, 50, 0.08),
+    0 2px 4px rgba(15, 81, 50, 0.04);
+}
+
+.navLink:hover::before {
+  width: 80%;
+}
+
+.navLink.active {
+  background: rgba(15, 81, 50, 0.08);
+  color: #064e3b;
+  font-weight: 700;
+}
+
+.navLink.active::before {
+  width: 90%;
+  height: 4px;
+  background: linear-gradient(90deg, #0f5132, #adff2f);
 }
 
 .welcome {
@@ -216,6 +298,9 @@
 
 .profileButton:hover { background: rgba(0,0,0,0.03); }
 
+/* tweak header overall look */
+.header { background: #ffffff; border-bottom: 2px solid rgba(0,168,107,0.06); }
+
 .profileAvatar {
   width: 34px;
   height: 34px;
@@ -240,4 +325,37 @@
   inset: 0;
   background: rgba(0,0,0,0.25);
   z-index: 1100;
+}
+
+/* Mobile menu */
+.mobileMenu {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.35);
+  z-index: 1400;
+  display:flex;
+  justify-content:flex-start;
+}
+.mobileMenuInner {
+  width: 260px;
+  background: var(--surface,#fff);
+  padding: 18px;
+  box-shadow: 0 12px 40px rgba(2,6,23,0.18);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.mobileLink { text-decoration:none; color:var(--text-dark); padding:8px 10px; border-radius:8px; }
+.mobileLink:hover { background: var(--bg-color-light); }
+
+@media (max-width: 980px) {
+  .leftLinks { display:none; }
+  .searchWrapper { width: 180px; margin-right: 0.5rem; }
+  .hamburger { display:inline-flex; }
+  /* scale logo down on small screens so it doesn't crowd the nav */
+  .logoSmall { font-size: 1.15rem; margin-right: 8px; }
+  .logo { font-size: 1.6rem; }
 }

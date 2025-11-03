@@ -21,6 +21,15 @@
   color: var(--text-dark);
 }
 
+.emptyState {
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  background: var(--bg-color-light);
+  border: 1px dashed var(--border-color);
+  border-radius: 10px;
+  color: var(--text-medium);
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -50,4 +59,14 @@
 
 .table tr:last-child td {
   border-bottom: none;
+}
+
+/* Skeleton */
+.skeletonHeader { height: 52px; margin-bottom: 1rem; border-radius: 12px; background: linear-gradient(90deg,#f6f7f8,#edeef1,#f6f7f8); background-size: 400% 100%; animation: shimmer 1.2s infinite; }
+.skeletonRowWrap { display: grid; gap: 0.75rem; }
+.skeletonRow { height: 44px; border-radius: 10px; background: linear-gradient(90deg,#f6f7f8,#edeef1,#f6f7f8); background-size: 400% 100%; animation: shimmer 1.2s infinite; }
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }

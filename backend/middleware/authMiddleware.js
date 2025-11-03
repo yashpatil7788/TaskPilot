@@ -33,11 +33,37 @@ exports.protect = async (req, res, next) => {
 // Middleware for role-based access
 exports.authorize = (...roles) => {
   return (req, res, next) => {
-    if (!roles.includes(req.user.role)) {
+    if (!req.user || !roles.includes(req.user.role)) {
       return res.status(403).json({
-        message: `User role '${req.user.role}' is not authorized to access this route`,
+        message: `User role '${req.user?.role || 'Unknown'}' is not authorized to access this route`,
       });
     }
     next();
   };
+};
+
+// Verify user owns the resource or is admin/HR
+exports.checkOwnership = (model) => async (req, res, next) => {
+  try {
+    const item = await model.findById(req.params.id);
+    
+    if (!item) {
+      return res.status(404).json({ message: 'Resource not found' });
+    }
+
+    // Allow admins and HR to access any resource
+    if (['Admin', 'HR'].includes(req.user.role)) {
+      return next();
+    }
+
+    // For others, check if they own the resource
+    if (item.user && item.user.toString() !== req.user.id.toString()) {
+      return res.status(403).json({ message: 'Not authorized to access this resource' });
+    }
+
+    next();
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error' });
+  }
 };

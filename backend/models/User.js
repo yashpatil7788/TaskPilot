@@ -32,6 +32,14 @@ const UserSchema = new mongoose.Schema({
     minlength: 6,
     select: false, // Will not show password in queries by default
   },
+  resetPasswordToken: {
+    type: String,
+    select: false,
+  },
+  resetPasswordExpiry: {
+    type: Date,
+    select: false,
+  },
   // ... you can add more fields from SRS 4.2 here later
   // e.g., contactInfo, department, etc.
 }, {
@@ -41,7 +49,7 @@ const UserSchema = new mongoose.Schema({
 // Encrypt password using bcrypt (as per REQ-2.5)
 UserSchema.pre('save', async function (next) {
   if (!this.isModified('password')) {
-    next();
+    return next();
   }
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
