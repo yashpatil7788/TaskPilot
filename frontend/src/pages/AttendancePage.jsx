@@ -1,5 +1,5 @@
 // In frontend/src/pages/AttendancePage.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import attendanceService from '../services/attendanceService';
 import styles from './AttendancePage.module.css'; // We'll create this next
 
@@ -29,13 +29,27 @@ function AttendancePage() {
   };
 
   if (loading) {
-    return <div className={styles.container}><h2>Loading history...</h2></div>;
+    return (
+      <div className={styles.container} role="status" aria-live="polite">
+        <div className={styles.skeletonHeader}></div>
+        <div className={styles.skeletonRowWrap}>
+          <div className={styles.skeletonRow}></div>
+          <div className={styles.skeletonRow}></div>
+          <div className={styles.skeletonRow}></div>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className={styles.container}>
       <div className={styles.historyCard}>
         <h2>My Attendance History</h2>
+        {attendanceHistory.length === 0 ? (
+          <div className={styles.emptyState} role="note" aria-live="polite">
+            No records found yet.
+          </div>
+        ) : null}
         <table className={styles.table}>
           <thead>
             <tr>

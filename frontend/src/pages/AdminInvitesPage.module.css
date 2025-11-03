@@ -1,0 +1,199 @@
+/* AdminInvitesPage.module.css */
+.pageWrapper {
+  padding-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.createCard {
+  background: linear-gradient(180deg,#ffffff,#fbfffb);
+  padding: 1.75rem 2rem;
+  border-radius: 14px;
+  border: 1px solid rgba(0,0,0,0.04);
+  box-shadow: 0 12px 30px rgba(2,6,23,0.06);
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.title {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  color: var(--text-medium);
+  margin-bottom: 1.5rem;
+  font-size: 1.05rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.label {
+  font-weight: 600;
+  color: var(--text-dark);
+  font-size: 0.95rem;
+}
+
+.input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  font-size: 1.05rem;
+  border-radius: 10px;
+  border: 1px solid rgba(0,0,0,0.08);
+  background: white;
+  transition: all 180ms ease;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #00a86b;
+  box-shadow: 0 0 0 4px rgba(0,168,107,0.1);
+  transform: translateY(-2px);
+}
+
+.createButton {
+  background: linear-gradient(135deg,#00a86b,#5bd9a1);
+  color: white;
+  border: none;
+  padding: 0.9rem 1.2rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.createButton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 20px rgba(0,168,107,0.12);
+}
+
+.createButton:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.error {
+  color: #ef4444;
+  background: #fee2e2;
+  padding: 1rem;
+  border-radius: 10px;
+  font-weight: 500;
+  animation: slideIn 300ms ease;
+}
+
+.resultCard {
+  margin-top: 1rem;
+  background: linear-gradient(180deg,#ffffff,#f8fcff);
+  padding: 1.2rem;
+  border-radius: 12px;
+  border: 1px solid rgba(0,0,0,0.04);
+  box-shadow: 0 12px 24px rgba(2,6,23,0.06);
+  animation: slideIn 300ms ease;
+}
+
+.resultTitle {
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 0.5rem;
+}
+
+.resultToken {
+  font-family: monospace;
+  background: rgba(0,0,0,0.03);
+  padding: 0.75rem;
+  border-radius: 8px;
+  word-break: break-all;
+  font-size: 0.95rem;
+  margin: 0.5rem 0;
+}
+
+.resultExpiry {
+  color: var(--text-light);
+  font-size: 0.95rem;
+  margin: 0.5rem 0;
+}
+
+.copyButton {
+  background: #00a86b;
+  color: white;
+  border: none;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 180ms ease;
+  margin-top: 0.5rem;
+}
+
+.copyButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0,168,107,0.12);
+}
+
+.invitesList {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.inviteItem {
+  background: white;
+  padding: 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(0,0,0,0.04);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.inviteEmail {
+  flex: 1;
+  font-weight: 600;
+}
+
+.inviteStatus {
+  font-size: 0.9rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(0,168,107,0.1);
+  color: #0f5132;
+  font-weight: 600;
+}
+
+.inviteStatus.pending {
+  background: rgba(245,158,11,0.1);
+  color: #92400e;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 640px) {
+  .createCard {
+    padding: 1.25rem;
+    border-radius: 12px;
+    margin: 0 1rem;
+  }
+  
+  .title {
+    font-size: 1.6rem;
+  }
+}

@@ -1,17 +1,69 @@
-// In frontend/src/components/Header.jsx
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import AuthContext from '../context/AuthContext';
-import styles from './Header.module.css'; // Uses the new professional styles
+import styles from './Header.module.css';
 import ProfileSidebar from './ProfileSidebar';
 import NotificationsDropdown from './NotificationsDropdown';
 import MessagesDropdown from './MessagesDropdown';
+import SearchResults from './SearchResults';
+import searchService from '../services/searchService';
+import { debounce } from 'lodash';
 
 function Header() {
   const { user, logout } = useContext(AuthContext);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [messagesOpen, setMessagesOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const searchRef = useRef(null);
+
+  // Close search results when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (searchRef.current && !searchRef.current.contains(event.target)) {
+        setSearchResults(null);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Debounced search function
+  const debouncedSearch = useCallback(
+    debounce(async (query) => {
+      if (!query.trim()) {
+        setSearchResults(null);
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setError(null);
+        const results = await searchService.globalSearch(query);
+        setSearchResults(results || { users: [], tasks: [] });
+      } catch (err) {
+        setError('Failed to fetch search results');
+        console.error('Search error:', err);
+        setSearchResults({ users: [], tasks: [] });
+      } finally {
+        setLoading(false);
+      }
+    }, 300),
+    []
+  );
+
+  // Handle search input change
+  const handleSearchChange = (e) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+    debouncedSearch(query);
+  };
 
   // sample data (UI-only)
   const sampleNotifications = [
@@ -30,13 +82,21 @@ function Header() {
   return (
     <header className={styles.header}>
       <nav className={`${styles.nav} container`}>
-        {/* Logo with orange accent */}
-        <Link to="/dashboard" className={styles.logo}>
-          Task<span className={styles.logoAccent}>Pilot</span>
-        </Link>
-        
         {user && (
           <div className={styles.navMenu}>
+            {/* Logo inside nav for centered search layout */}
+            <Link to="/dashboard" className={styles.logoSmall}>
+              Task<span className={styles.logoAccent}>Pilot</span>
+            </Link>
+            <button
+              className={styles.hamburger}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMobileMenuOpen(v => !v)}
+            >
+              <span className={styles.hamburgerBar}></span>
+              <span className={styles.hamburgerBar}></span>
+              <span className={styles.hamburgerBar}></span>
+            </button>
             <div className={styles.leftLinks}>
               <Link to="/dashboard" className={styles.navLink}>Home</Link>
               {user.role === 'Admin' && (
@@ -47,11 +107,26 @@ function Header() {
               <Link to="/payroll" className={styles.navLink}>Payroll</Link>
             </div>
 
-            <div className={styles.searchWrapper}>
-              <input
-                className={styles.searchInput}
-                placeholder="Search TaskPilot — people, posts, teams, tasks..."
-                aria-label="search"
+            <div className={styles.searchWrapper} ref={searchRef}>
+              <div className={styles.searchInner}>
+                <svg className={styles.searchIcon} viewBox="0 0 24 24" width="18" height="18" aria-hidden>
+                  <path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="11" cy="11" r="6" stroke="currentColor" strokeWidth="2" fill="none" />
+                </svg>
+                <input
+                  className={styles.searchInput}
+                  placeholder="Search — people, teams, tasks..."
+                  aria-label="search"
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                  onFocus={() => searchQuery.trim() && debouncedSearch(searchQuery)}
+                />
+              </div>
+              <SearchResults 
+                results={searchResults}
+                loading={loading}
+                error={error}
+                onClose={() => setSearchResults(null)}
               />
             </div>
 
@@ -101,6 +176,20 @@ function Header() {
           </div>
         )}
       </nav>
+
+      {/* Mobile menu overlay */}
+      {mobileMenuOpen && (
+        <div className={styles.mobileMenu} role="dialog" aria-modal="true">
+          <div className={styles.mobileMenuInner}>
+            <Link to="/dashboard" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Home</Link>
+            <Link to="/tasks" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>My Tasks</Link>
+            <Link to="/leave" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Leave</Link>
+            <Link to="/attendance" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Attendance</Link>
+            <Link to="/payroll" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Payroll</Link>
+            <Link to="/teams" className={styles.mobileLink} onClick={() => setMobileMenuOpen(false)}>Teams</Link>
+          </div>
+        </div>
+      )}
 
       {/* overlay to close sidebar when clicking outside */}
       {(profileOpen || notificationsOpen || messagesOpen) && (

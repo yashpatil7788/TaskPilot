@@ -51,9 +51,46 @@ export const AuthProvider = ({ children }) => {
     navigate('/login'); // Redirect to login on logout
   };
 
-  // 6. Provide the user and functions to the rest of the app
+  // 6. Password reset functions
+  const forgotPassword = async (email) => {
+    try {
+      await authService.requestPasswordReset(email);
+    } catch (error) {
+      console.error('Password reset request failed', error);
+      throw error;
+    }
+  };
+
+  const resetPassword = async (token, newPassword) => {
+    try {
+      await authService.resetPassword(token, newPassword);
+    } catch (error) {
+      console.error('Password reset failed', error);
+      throw error;
+    }
+  };
+
+  const validateResetToken = async (token) => {
+    try {
+      await authService.validateResetToken(token);
+      return true;
+    } catch (error) {
+      console.error('Token validation failed', error);
+      return false;
+    }
+  };
+
+  // 7. Provide the user and functions to the rest of the app
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{ 
+      user, 
+      login, 
+      register, 
+      logout,
+      forgotPassword,
+      resetPassword,
+      validateResetToken 
+    }}>
       {children}
     </AuthContext.Provider>
   );

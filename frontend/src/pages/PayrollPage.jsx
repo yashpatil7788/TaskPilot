@@ -1,17 +1,113 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState, useEffect, useContext } from 'react';
 import styles from './PayrollPage.module.css';
+import payrollService from '../services/payrollService';
+import AuthContext from '../context/AuthContext';
 
 function PayrollPage() {
+  const { user } = useContext(AuthContext);
   const [filter, setFilter] = useState('all');
+  const [query, setQuery] = useState('');
+  const [payrolls, setPayrolls] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [stats, setStats] = useState(null);
+  const [month, setMonth] = useState(new Date().getMonth() + 1);
+  const [year, setYear] = useState(new Date().getFullYear());
 
-  const employees = [
-    { id: 'EMP001', name: 'Alice Johnson', department: 'Engineering', salary: 55000, status: 'Processed' },
-    { id: 'EMP002', name: 'Bob Smith', department: 'HR', salary: 48000, status: 'Pending' },
-    { id: 'EMP003', name: 'Carol Lee', department: 'Product', salary: 62000, status: 'Processed' },
-    { id: 'EMP004', name: 'Daniel Kim', department: 'Support', salary: 42000, status: 'Pending' },
-  ];
+  useEffect(() => {
+    const loadPayrolls = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        // Load payrolls based on user role
+        const response = user?.role === 'Admin' || user?.role === 'HR' 
+          ? await payrollService.getAllPayrolls({ month, year })
+          : await payrollService.getMyPayroll({ month, year });
+        
+        setPayrolls(response.data);
 
-  const filtered = filter === 'all' ? employees : employees.filter(e => e.status.toLowerCase() === filter);
+        // Load stats if admin
+        if (user?.role === 'Admin' || user?.role === 'HR') {
+          const statsResponse = await payrollService.getPayrollStats({ month, year });
+          setStats(statsResponse.data);
+        }
+      } catch (err) {
+        setError(err.response?.data?.message || 'Failed to load payroll data');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadPayrolls();
+  }, [user, month, year]);
+
+  const filteredByStatus = useMemo(() => {
+    if (!payrolls) return [];
+    return filter === 'all' ? payrolls : payrolls.filter(p => p.status.toLowerCase() === filter);
+  }, [payrolls, filter]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return filteredByStatus;
+    return filteredByStatus.filter(p =>
+      p.employeeId?.name?.toLowerCase().includes(q) ||
+      p.employeeId?.department?.toLowerCase().includes(q) ||
+      p.employeeId?.email?.toLowerCase().includes(q)
+    );
+  }, [filteredByStatus, query]);
+
+  const currency = useMemo(() => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }), []);
+
+  const handleUpdateStatus = async (id, newStatus) => {
+    try {
+      await payrollService.updatePayrollStatus(id, newStatus);
+      const response = await payrollService.getAllPayrolls({ month, year });
+      setPayrolls(response.data);
+      const statsResponse = await payrollService.getPayrollStats({ month, year });
+      setStats(statsResponse.data);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to update status');
+    }
+  };
+
+  const handleCreatePayroll = async (data) => {
+    try {
+      await payrollService.createPayroll(data);
+      const response = await payrollService.getAllPayrolls({ month, year });
+      setPayrolls(response.data);
+      const statsResponse = await payrollService.getPayrollStats({ month, year });
+      setStats(statsResponse.data);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to create payroll record');
+    }
+  };
+
+  const handleExportCsv = () => {
+    const headers = ['Emp ID', 'Name', 'Department', 'Salary', 'Status'];
+    const rows = filtered.map(emp => [emp.id, emp.name, emp.department, emp.salary, emp.status]);
+    const csvContent = [headers, ...rows]
+      .map(row => row
+        .map(value => {
+          const v = String(value ?? '');
+          const needsQuotes = /[",\n]/.test(v);
+          const escaped = v.replace(/"/g, '""');
+          return needsQuotes ? `"${escaped}"` : escaped;
+        })
+        .join(',')
+      )
+      .join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'payroll.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className={styles.payrollPage}>
@@ -23,13 +119,22 @@ function PayrollPage() {
           </div>
 
           <div className={styles.headerActions}>
-            <select value={filter} onChange={(e) => setFilter(e.target.value)} className={styles.select}>
+            <input
+              type="text"
+              inputMode="text"
+              aria-label="Search employees"
+              placeholder="Search by name, department, or ID"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className={styles.input}
+            />
+            <select aria-label="Filter by status" value={filter} onChange={(e) => setFilter(e.target.value)} className={styles.select}>
               <option value="all">All statuses</option>
               <option value="processed">Processed</option>
               <option value="pending">Pending</option>
             </select>
-            <button className={styles.primary}>Run payroll</button>
-            <button className={styles.ghost}>Export CSV</button>
+            <button type="button" className={styles.primary}>Run payroll</button>
+            <button type="button" onClick={handleExportCsv} className={styles.ghost}>Export CSV</button>
           </div>
         </header>
 
@@ -71,7 +176,7 @@ function PayrollPage() {
                   <td>{emp.id}</td>
                   <td>{emp.name}</td>
                   <td>{emp.department}</td>
-                  <td>${emp.salary.toLocaleString()}</td>
+                  <td>{currency.format(emp.salary)}</td>
                   <td><span className={emp.status === 'Processed' ? styles.badgeProcessed : styles.badgePending}>{emp.status}</span></td>
                   <td className={styles.actionsCell}><button className={styles.linkButton}>View</button></td>
                 </tr>

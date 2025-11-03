@@ -5,6 +5,7 @@
 .subtitle { color:var(--text-medium); margin-top:4px; }
 .headerActions { display:flex; gap:0.5rem; align-items:center; }
 .select { padding:0.5rem 0.75rem; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-color-white); }
+.input { flex:1; min-width:220px; padding:0.5rem 0.75rem; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-color-white); }
 
 .primary { background:var(--primary-color); color:white; border:none; padding:0.6rem 0.9rem; border-radius:8px; font-weight:600; }
 .ghost { background:transparent; border:1px solid var(--border-color); padding:0.55rem 0.75rem; border-radius:8px; }

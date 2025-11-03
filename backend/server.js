@@ -25,8 +25,11 @@ app.get('/', (req, res) => {
 
 // Mount routes
 app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/auth', require('./routes/passwordResetRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/leaves', require('./routes/leaveRoutes'));
+app.use('/api/payroll', require('./routes/payrollRoutes'));
+app.use('/api/search', require('./routes/searchRoutes'));
 app.use('/api/attendance', require('./routes/attendanceRoutes'));
 
 const PORT = process.env.PORT || 5000;
