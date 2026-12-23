@@ -1,7 +1,8 @@
 // In frontend/src/services/leaveService.js
 import axios from 'axios';
+import { API_BASE_URL } from './apiConfig';
 
-const API_URL = 'http://localhost:5000/api/leaves/';
+const API_URL = `${API_BASE_URL}/leaves/`;
 
 // Function to get the auth token from localStorage
 const getAuthHeader = () => {

@@ -10,7 +10,7 @@ export default function AuthPanel({ initialMode = 'login' }) {
   const { login, register } = useContext(AuthContext);
 
   const [loginData, setLoginData] = useState({ employeeId: '', password: '' });
-  const [regData, setRegData] = useState({ name: '', email: '', employeeId: '', password: '', inviteToken: '' });
+  const [regData, setRegData] = useState({ name: '', email: '', employeeId: '', password: '', inviteToken: new URLSearchParams(window.location.search).get('token') || '' });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
@@ -232,7 +232,7 @@ export default function AuthPanel({ initialMode = 'login' }) {
                       className={styles.input} 
                       required 
                       autoComplete="new-password" 
-                      minLength={6} 
+                      minLength={8} 
                       title="At least 6 characters"
                       placeholder="Create a secure password"
                     />

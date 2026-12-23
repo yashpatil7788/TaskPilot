@@ -8,14 +8,17 @@ const AuthContext = createContext();
 
 // 2. Create the provider (a component that will wrap your app)
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null); // The logged-in user
+  const [user, setUser] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('user')); }
+    catch { return null; }
+  }); // The logged-in user
   const navigate = useNavigate();
 
   // 3. Check if user is already logged in (from localStorage) when app loads
   useEffect(() => {
     const loggedInUser = localStorage.getItem('user');
     if (loggedInUser) {
-      setUser(JSON.parse(loggedInUser));
+      try { setUser(JSON.parse(loggedInUser)); } catch { localStorage.removeItem('user'); }
     }
   }, []); // The empty array [] means this runs only once on mount
 

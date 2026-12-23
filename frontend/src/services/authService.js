@@ -1,8 +1,9 @@
 // In frontend/src/services/authService.js
 import axios from 'axios';
+import { API_BASE_URL } from './apiConfig';
 
 // Set up the base URL for all API requests
-const API_URL = 'http://localhost:5000/api/auth/';
+const API_URL = `${API_BASE_URL}/auth/`;
 
 // Create axios instance with default config
 const api = axios.create({

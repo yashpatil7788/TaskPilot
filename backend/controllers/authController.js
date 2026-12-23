@@ -2,47 +2,6 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const Invite = require('../models/Invite');
-const crypto = require('crypto');
-const bcrypt = require('bcryptjs');
-
-// @desc    Login user
-// @route   POST /api/auth/login
-// @access  Public
-exports.login = async (req, res) => {
-  try {
-    const { email, password } = req.body;
-
-    // Validate input
-    if (!email || !password) {
-      return res.status(400).json({ message: 'Please provide email and password' });
-    }
-
-    // Find user
-    const user = await User.findOne({ email }).select('+password');
-    if (!user) {
-      return res.status(401).json({ message: 'Invalid credentials' });
-    }
-
-    // Verify password
-    const isMatch = await user.matchPassword(password);
-    if (!isMatch) {
-      return res.status(401).json({ message: 'Invalid credentials' });
-    }
-
-    // Send response
-    res.status(200).json({
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      employeeId: user.employeeId,
-      token: generateToken(user),
-    });
-  } catch (error) {
-    console.error('Login error:', error);
-    res.status(500).json({ message: 'Error logging in' });
-  }
-};
 
 // @desc    Get current user profile
 // @route   GET /api/auth/me
@@ -87,7 +46,10 @@ const generateToken = (user) => {
 // @route   POST /api/auth/register
 // @access  Public (for now, ideally only Admin/HR should do this)
 exports.register = async (req, res) => {
-  const { name, email, password, role, employeeId, inviteToken } = req.body;
+  const { name, email, password, employeeId, inviteToken } = req.body;
+  if (![name, email, password, employeeId, inviteToken].every(v => typeof v === 'string' && v.trim()) || password.length < 8 || password.length > 72) {
+    return res.status(400).json({ message: 'Valid registration details and an 8–72 character password are required' });
+  }
 
   try {
     // If no invite token provided, disallow public registration.
@@ -120,7 +82,7 @@ exports.register = async (req, res) => {
       name,
       email,
       password,
-      role: role || 'Employee',
+      role: 'Employee',
       employeeId,
     });
 
@@ -134,7 +96,8 @@ exports.register = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
-        token: generateToken(user._id),
+        employeeId: user.employeeId,
+        token: generateToken(user),
       });
     } else {
       res.status(400).json({ message: 'Invalid user data' });
@@ -171,7 +134,7 @@ exports.registerAdmin = async (req, res) => {
         email: user.email,
         role: user.role,
         employeeId: user.employeeId,
-        token: generateToken(user._id),
+        token: generateToken(user),
       });
     } else {
       res.status(400).json({ message: 'Invalid user data' });
@@ -186,6 +149,9 @@ exports.registerAdmin = async (req, res) => {
 // @access  Public
 exports.login = async (req, res) => {
   const { employeeId, password } = req.body;
+  if (typeof employeeId !== 'string' || typeof password !== 'string' || !employeeId.trim() || !password) {
+    return res.status(400).json({ message: 'Employee ID and password are required' });
+  }
 
   try {
     // Find user by employeeId
@@ -197,7 +163,8 @@ exports.login = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
-        token: generateToken(user._id),
+        employeeId: user.employeeId,
+        token: generateToken(user),
       });
     } else {
       res.status(401).json({ message: 'Invalid Employee ID or password' });

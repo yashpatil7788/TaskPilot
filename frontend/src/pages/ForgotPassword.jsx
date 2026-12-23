@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import authService from '../services/authService';
 import { Link } from 'react-router-dom';
 import styles from './ForgotPassword.module.css';
 
@@ -17,8 +17,8 @@ const ForgotPassword = () => {
     setMessage('');
 
     try {
-      const response = await axios.post('/api/auth/forgot-password', { email: email.trim() });
-      setMessage(response.data.message);
+      const response = await authService.requestPasswordReset(email.trim());
+      setMessage(response.message);
       setSent(true);
     } catch (err) {
       setError(err.response?.data?.message || 'An error occurred');
