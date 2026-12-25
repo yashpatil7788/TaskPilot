@@ -1,38 +1,14 @@
 require('dotenv').config();
-const nodemailer = require('nodemailer');
+const { sendEmail } = require('./utils/mailer');
 
-async function testEmail() {
-    // Create test account
-    const testAccount = await nodemailer.createTestAccount();
-    
-    console.log('Test Account:', testAccount);
-
-    // Create transporter with test account
-    const transporter = nodemailer.createTransport({
-        host: 'smtp.gmail.com',
-        port: 587,
-        secure: false,
-        auth: {
-            user: process.env.EMAIL_USER,
-            pass: process.env.EMAIL_APP_PASSWORD // Using app password instead of regular password
-        }
-    });
-
-    try {
-        // Send test email
-        const info = await transporter.sendMail({
-            from: process.env.EMAIL_USER,
-            to: 'ansh54052@gmail.com', // the email you provided
-            subject: 'Test Email from TaskPilot',
-            text: 'This is a test email to verify the email configuration.',
-            html: '<b>This is a test email to verify the email configuration.</b>'
-        });
-
-        console.log('Message sent: %s', info.messageId);
-        console.log('Preview URL: %s', nodemailer.getTestMessageUrl(info));
-    } catch (error) {
-        console.error('Error details:', error);
-    }
+async function main() {
+  const to = process.env.TEST_EMAIL_TO;
+  if (!to) throw new Error('Set TEST_EMAIL_TO to an address you control');
+  await sendEmail({ to, subject: 'TaskPilot email test', html: '<p>TaskPilot email is working.</p>', text: 'TaskPilot email is working.' });
+  console.log('Test email submitted');
 }
 
-testEmail();
+main().catch(() => {
+  console.error('Email test failed. Check your sender and email provider configuration.');
+  process.exitCode = 1;
+});

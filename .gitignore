@@ -9,3 +9,9 @@ frontend/node_modules/
 
 # Frontend build folder (for later)
 frontend/dist/
+
+# Local credentials and hosting metadata
+**/.env.*
+!**/.env.example
+.netlify/
+.vercel/

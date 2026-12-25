@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import authService from '../services/authService';
 import styles from './ResetPassword.module.css';
 
 const ResetPassword = () => {
@@ -19,7 +19,7 @@ const ResetPassword = () => {
     // Validate token when component mounts
     const validateToken = async () => {
       try {
-        await axios.get(`/api/auth/reset-password/${token}`);
+        await authService.validateResetToken(token);
         setIsValidToken(true);
       } catch (err) {
         setError('This password reset link is invalid or has expired.');
@@ -35,8 +35,8 @@ const ResetPassword = () => {
       setError('Passwords do not match');
       return;
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters');
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters');
       return;
     }
 
@@ -45,11 +45,8 @@ const ResetPassword = () => {
     setMessage('');
 
     try {
-      const response = await axios.post('/api/auth/reset-password', {
-        token,
-        newPassword: password
-      });
-      setMessage(response.data.message);
+      const response = await authService.resetPassword(token, password);
+      setMessage(response.message);
       setTimeout(() => {
         navigate('/login');
       }, 3000);
@@ -94,7 +91,7 @@ const ResetPassword = () => {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter new password"
               required
-              minLength={6}
+              minLength={8}
             />
             <button type="button" className={styles.toggleButton} onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? 'Hide' : 'Show'}</button>
           </div>
@@ -108,7 +105,7 @@ const ResetPassword = () => {
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Confirm new password"
               required
-              minLength={6}
+              minLength={8}
             />
             <button type="button" className={styles.toggleButton} onClick={() => setShowConfirm(v => !v)} aria-label={showConfirm ? 'Hide password' : 'Show password'}>{showConfirm ? 'Hide' : 'Show'}</button>
           </div>

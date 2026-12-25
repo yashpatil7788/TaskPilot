@@ -1,7 +1,8 @@
 // In frontend/src/services/attendanceService.js
 import axios from 'axios';
+import { API_BASE_URL } from './apiConfig';
 
-const API_URL = 'http://localhost:5000/api/attendance/';
+const API_URL = `${API_BASE_URL}/attendance/`;
 
 // Function to get the auth token
 const getAuthHeader = () => {

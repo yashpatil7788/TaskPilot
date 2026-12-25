@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { API_BASE_URL } from './apiConfig';
 
-const API_URL = 'http://localhost:5000/api/auth/';
+const API_URL = `${API_BASE_URL}/auth/`;
 
 // Create axios instance with default config
 const api = axios.create({
@@ -45,7 +46,7 @@ const getInvites = async () => {
 // Validate an invite token
 const validateInvite = async (token) => {
   try {
-    return await api.get(`validate/${token}`);
+    return await api.get(`invite/${encodeURIComponent(token)}`);
   } catch (error) {
     throw error;
   }

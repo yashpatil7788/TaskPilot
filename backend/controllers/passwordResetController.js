@@ -1,25 +1,16 @@
 const User = require('../models/User');
 const crypto = require('crypto');
-const bcrypt = require('bcryptjs');
-const nodemailer = require('nodemailer');
-
-// Configure nodemailer with your email service
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASSWORD
-  }
-});
+const { sendEmail, frontendUrl } = require('../utils/mailer');
 
 // Request password reset
 const requestReset = async (req, res) => {
   try {
     const { email } = req.body;
-    const user = await User.findOne({ email });
+    if (typeof email !== 'string' || !email.trim()) return res.status(400).json({ message: 'Email is required' });
+    const user = await User.findOne({ email: email.trim().toLowerCase() });
 
     if (!user) {
-      return res.status(404).json({ message: 'User not found' });
+      return res.json({ message: 'If this email is registered, a reset link will be sent.' });
     }
 
     // Generate reset token
@@ -32,11 +23,10 @@ const requestReset = async (req, res) => {
     await user.save();
 
     // Create reset URL
-    const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+    const resetUrl = `${frontendUrl()}/reset-password/${resetToken}`;
 
     // Send email
     const mailOptions = {
-      from: process.env.EMAIL_USER,
       to: user.email,
       subject: 'Password Reset Request',
       html: `
@@ -47,8 +37,8 @@ const requestReset = async (req, res) => {
       `
     };
 
-    await transporter.sendMail(mailOptions);
-    res.status(200).json({ message: 'Reset password link sent to email' });
+    await sendEmail(mailOptions);
+    res.status(200).json({ message: 'If this email is registered, a reset link will be sent.' });
 
   } catch (error) {
     console.error('Password reset request error:', error);
@@ -60,6 +50,9 @@ const requestReset = async (req, res) => {
 const resetPassword = async (req, res) => {
   try {
     const { token, newPassword } = req.body;
+    if (typeof token !== 'string' || typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 72) {
+      return res.status(400).json({ message: 'Provide a valid token and a password of 8–72 characters' });
+    }
     
     const user = await User.findOne({
       resetPasswordToken: token,
@@ -70,9 +63,8 @@ const resetPassword = async (req, res) => {
       return res.status(400).json({ message: 'Invalid or expired reset token' });
     }
 
-    // Hash new password and save
-    const salt = await bcrypt.genSalt(10);
-    user.password = await bcrypt.hash(newPassword, salt);
+    // The User model hashes passwords on save.
+    user.password = newPassword;
     user.resetPasswordToken = undefined;
     user.resetPasswordExpiry = undefined;
     await user.save();
