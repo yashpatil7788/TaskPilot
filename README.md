@@ -4,7 +4,11 @@ TaskPilot is a full-stack employee management portal for managing attendance, le
 
 ## Deployment
 
-Deployment on **Vercel** (React frontend + Express Functions API) is in progress on the `deployment-vercel` branch. MongoDB Atlas configuration remains pending. The original `main` branch is unchanged. Live URLs will be listed after verification.
+**Live frontend:** [https://taskpilot-woad.vercel.app](https://taskpilot-woad.vercel.app)
+
+**Backend API:** [https://taskpilot-api.vercel.app](https://taskpilot-api.vercel.app) · [Health endpoint](https://taskpilot-api.vercel.app/api/health)
+
+Both Vercel production deployments were built from the [`deployment-vercel` branch](https://github.com/yashpatil7788/TaskPilot/tree/deployment-vercel), without merging into `main`. The frontend and API root respond successfully. **Database setup is pending:** until `MONGO_URI` is configured and the first administrator is seeded, login and database-backed features will not work. Invitations and password-reset email also require verified Brevo credentials.
 
 ## Features
 
