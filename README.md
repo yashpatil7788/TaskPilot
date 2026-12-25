@@ -8,7 +8,7 @@ TaskPilot is a full-stack employee management portal for managing attendance, le
 
 **Backend API:** [https://taskpilot-api.vercel.app](https://taskpilot-api.vercel.app) · [Health endpoint](https://taskpilot-api.vercel.app/api/health)
 
-Both Vercel production deployments were built from the [`deployment-vercel` branch](https://github.com/yashpatil7788/TaskPilot/tree/deployment-vercel), without merging into `main`. The frontend and API root respond successfully. **Database setup is pending:** until `MONGO_URI` is configured and the first administrator is seeded, login and database-backed features will not work. Invitations and password-reset email also require verified Brevo credentials.
+TaskPilot runs on Vercel using separate frontend and Express API projects. Deployment changes have been merged into `main`. A dedicated **MongoDB Atlas free cluster** and restricted database user have been provisioned; the production API connection secret is stored in Vercel. Check the health endpoint for current database connectivity. The first administrator must be seeded before signing in, and invitations/password-reset emails require verified Brevo credentials.
 
 ## Features
 
@@ -68,7 +68,7 @@ TaskPilot/
 Prerequisites: Node.js 22+, npm and a MongoDB database.
 
 ```bash
-git clone --branch deployment-vercel https://github.com/yashpatil7788/TaskPilot.git
+git clone https://github.com/yashpatil7788/TaskPilot.git
 cd TaskPilot/backend
 npm ci
 ```
@@ -99,7 +99,7 @@ npm ci
 npm run dev
 ```
 
-The frontend runs at http://localhost:5173. Copy `frontend/.env.example` to `frontend/.env` if overriding the local API URL. Set `VITE_API_URL` to the base API URL, including `/api`.
+The frontend runs at http://localhost:5173. Copy `frontend/.env.example` to `frontend/.env` if overriding the local API URL. Set `VITE_API_URL` to the base API URL, including `/api`. Use a separate local or development database; do not copy production secrets into the repository.
 
 ### First administrator
 
@@ -109,9 +109,9 @@ Registration is invite-only. On a fresh database, set `ADMIN_NAME`, `ADMIN_EMAIL
 
 - **Vercel frontend:** root directory `frontend`, Vite preset, Node.js 22, build command `npm run build`, output `dist`. Configure `VITE_API_URL` to the backend origin followed by `/api`.
 - **Vercel backend:** root directory `backend`, Express preset, Node.js 22. The Express entry exports the application and caches the MongoDB connection within each warm function instance. Configure `JWT_SECRET`, `MONGO_URI`, and `FRONTEND_URL` as project environment variables (never commit secrets).
-- **Atlas:** create a free cluster and least-privilege database user. Configure network access suitable for Vercel's outbound connectivity and store the Atlas URI in the backend project.
+- **Atlas:** use a dedicated free cluster and a least-privilege database user restricted to the application database. The production connection URI is stored as a Vercel secret. For a free Vercel deployment with dynamic outbound IPs, the dedicated Atlas project permits any IP; TLS and authentication are required. Use an IP-restricted or private network for sensitive production workloads. Keep preview and local databases separate.
 - **Email:** configure a verified Brevo sender and API key in the backend project. Set `FRONTEND_URL` to the production frontend origin to generate correct invitation/reset URLs.
-- **Branches:** keep all deployment changes on `deployment-vercel`. Do not merge into `main` until reviewed.
+- **Branches:** `main` contains the merged production-ready deployment configuration. Develop future changes on feature branches and merge after review.
 
 `GET /api/health` returns HTTP 200 only after the database connects. Without configuration, database-backed routes return HTTP 503 rather than crashing.
 
