@@ -22,7 +22,7 @@ async function sendEmail({ to, subject, html, text }) {
     return response.json();
   }
 
-  // SMTP is available for local development; Render free requires the HTTPS API.
+  // SMTP is available for local development; use the HTTPS API in production.
   if (process.env.NODE_ENV !== 'production' && process.env.EMAIL_USER && process.env.EMAIL_PASSWORD) {
     const transporter = nodemailer.createTransport({
       service: 'gmail',

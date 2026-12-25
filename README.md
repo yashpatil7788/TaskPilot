@@ -4,7 +4,7 @@ TaskPilot is a full-stack employee management portal for managing attendance, le
 
 ## Deployment
 
-Deployment is being configured on **Netlify** (frontend) and **Render** (REST API), backed by **MongoDB Atlas**. Public URLs will be added after verification.
+Deployment on **Vercel** (React frontend + Express Functions API) is in progress on the `deployment-vercel` branch. MongoDB Atlas configuration remains pending. The original `main` branch is unchanged. Live URLs will be listed after verification.
 
 ## Features
 
@@ -25,13 +25,13 @@ Deployment is being configured on **Netlify** (frontend) and **Render** (REST AP
 | Database | MongoDB, Mongoose |
 | Authentication | JSON Web Tokens, bcrypt |
 | Transactional email | Brevo HTTPS API (production), Nodemailer (optional local SMTP) |
-| Hosting | Netlify, Render, MongoDB Atlas |
+| Hosting | Vercel, MongoDB Atlas |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  Browser["React frontend / Netlify"] -->|HTTPS REST + JWT| API["Express API / Render"]
+  Browser["React frontend / Vercel"] -->|HTTPS REST + JWT| API["Express API / Vercel Function"]
   API --> DB[("MongoDB Atlas")]
   API --> Email["Brevo email API"]
 ```
@@ -56,8 +56,7 @@ TaskPilot/
 │   ├── scripts/
 │   ├── utils/
 │   └── server.js
-├── netlify.toml
-└── render.yaml
+└── frontend/vercel.json  # SPA routing
 ```
 
 ## Run locally
@@ -65,7 +64,7 @@ TaskPilot/
 Prerequisites: Node.js 22+, npm and a MongoDB database.
 
 ```bash
-git clone https://github.com/yashpatil7788/TaskPilot.git
+git clone --branch deployment-vercel https://github.com/yashpatil7788/TaskPilot.git
 cd TaskPilot/backend
 npm ci
 ```
@@ -77,7 +76,7 @@ Copy `backend/.env.example` to `backend/.env` and configure the values below. Us
 | `MONGO_URI` | MongoDB connection string including the database name |
 | `JWT_SECRET` | Private, randomly generated signing secret |
 | `FRONTEND_URL` | Frontend origin, locally `http://localhost:5173` |
-| `PORT` | Local API port (defaults to 5000); managed by Render in production |
+| `PORT` | Local API port (defaults to 5000); only used by the local server |
 | `BREVO_API_KEY` | Transactional email API key for production |
 | `EMAIL_FROM` | Verified sender email |
 | `EMAIL_USER`, `EMAIL_PASSWORD` | Optional Gmail SMTP credentials for local development only |
@@ -104,12 +103,13 @@ Registration is invite-only. On a fresh database, set `ADMIN_NAME`, `ADMIN_EMAIL
 
 ## Deployment configuration
 
-- **Render**: link the GitHub repository, select the free Node web service, set root directory to `backend`, build command `npm ci`, start command `npm start`, health check `/api/health`. The included Render Blueprint is an alternative configuration. Add server-side secrets in Render, not GitHub.
-- **Netlify**: link the repository and deploy the `main` branch. The `netlify.toml` file sets Vite's build directory, output and SPA fallback. Set `VITE_API_URL` to the Render API origin followed by `/api`.
-- **Atlas**: create a free cluster and a least-privilege database user. Allow the Render service's outbound IP ranges in the project access list, then configure `MONGO_URI` on Render. Don't make your database publicly accessible unnecessarily.
-- **Email**: configure a verified Brevo sender and API key in Render; Render free instances block SMTP ports. Set `FRONTEND_URL` to the exact Netlify production origin for CORS and invitation/reset links.
+- **Vercel frontend:** root directory `frontend`, Vite preset, Node.js 22, build command `npm run build`, output `dist`. Configure `VITE_API_URL` to the backend origin followed by `/api`.
+- **Vercel backend:** root directory `backend`, Express preset, Node.js 22. The Express entry exports the application and caches the MongoDB connection within each warm function instance. Configure `JWT_SECRET`, `MONGO_URI`, and `FRONTEND_URL` as project environment variables (never commit secrets).
+- **Atlas:** create a free cluster and least-privilege database user. Configure network access suitable for Vercel's outbound connectivity and store the Atlas URI in the backend project.
+- **Email:** configure a verified Brevo sender and API key in the backend project. Set `FRONTEND_URL` to the production frontend origin to generate correct invitation/reset URLs.
+- **Branches:** keep all deployment changes on `deployment-vercel`. Do not merge into `main` until reviewed.
 
-``GET /api/health`` checks that the API's database connection is ready. Free hosting may sleep when idle; the first request after inactivity can be slower.
+`GET /api/health` returns HTTP 200 only after the database connects. Without configuration, database-backed routes return HTTP 503 rather than crashing.
 
 ## API overview
 
