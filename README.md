@@ -8,7 +8,7 @@ TaskPilot is a full-stack employee management portal for managing attendance, le
 
 **Backend API:** [https://taskpilot-api.vercel.app](https://taskpilot-api.vercel.app) · [Health endpoint](https://taskpilot-api.vercel.app/api/health)
 
-TaskPilot runs on Vercel using separate frontend and Express API projects. Deployment changes have been merged into `main`. A dedicated **MongoDB Atlas free cluster** and restricted database user have been provisioned; the production API connection secret is stored in Vercel. Check the health endpoint for current database connectivity. The first administrator must be seeded before signing in, and invitations/password-reset emails require verified Brevo credentials.
+TaskPilot runs on Vercel using separate frontend and Express API projects. Deployment changes have been merged into `main`. A dedicated **MongoDB Atlas free cluster** is connected to the production API using a restricted database user. The connection URI is stored as a Vercel production secret. Both production deployments from `main` were verified, and the API health endpoint returned HTTP 200 with `{"status":"ok","database":"connected"}`. Check the health endpoint for current service availability. The first administrator must be seeded before signing in, and invitations/password-reset emails require verified Brevo credentials.
 
 ## Features
 
@@ -111,7 +111,7 @@ Registration is invite-only. On a fresh database, set `ADMIN_NAME`, `ADMIN_EMAIL
 - **Vercel backend:** root directory `backend`, Express preset, Node.js 22. The Express entry exports the application and caches the MongoDB connection within each warm function instance. Configure `JWT_SECRET`, `MONGO_URI`, and `FRONTEND_URL` as project environment variables (never commit secrets).
 - **Atlas:** use a dedicated free cluster and a least-privilege database user restricted to the application database. The production connection URI is stored as a Vercel secret. For a free Vercel deployment with dynamic outbound IPs, the dedicated Atlas project permits any IP; TLS and authentication are required. Use an IP-restricted or private network for sensitive production workloads. Keep preview and local databases separate.
 - **Email:** configure a verified Brevo sender and API key in the backend project. Set `FRONTEND_URL` to the production frontend origin to generate correct invitation/reset URLs.
-- **Branches:** `main` contains the merged production-ready deployment configuration. Develop future changes on feature branches and merge after review.
+- **Branches:** `main` is the production deployment branch for both Vercel projects. Pushes to `main` trigger production builds; feature branches are ignored by the configured build rules. Develop future changes on feature branches and merge after review.
 
 `GET /api/health` returns HTTP 200 only after the database connects. Without configuration, database-backed routes return HTTP 503 rather than crashing.
 
